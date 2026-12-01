@@ -59,7 +59,11 @@ export async function createPendingMember(
       status: "PENDING",
       published: false,
       appliedAt: new Date(),
-      categoryId: category?.id ?? null,
+      // Must be the relation, not the `categoryId` scalar: when the applicant
+      // picked a supervisor, `data` already holds a relation object
+      // (`supervisor: { connect }`), and Prisma rejects mixing checked-input
+      // relations with unchecked-input foreign keys.
+      ...(category ? { category: { connect: { id: category.id } } } : {}),
     } as never,
   });
 
